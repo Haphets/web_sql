@@ -36,10 +36,10 @@ public class SysLog extends Pages {
     @Column
     private String logDbSource;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "MEDIUMTEXT")
     private String logContent;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "MEDIUMTEXT")
     private String logResult;
 
     @Column

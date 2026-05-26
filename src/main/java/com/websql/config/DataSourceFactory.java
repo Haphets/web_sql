@@ -9,6 +9,7 @@ import com.websql.model.DataSourceModel;
 import com.websql.service.DriverCustomService;
 import com.websql.util.SpringContextHolder;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.context.annotation.Primary;
 
 import java.sql.Connection;
@@ -42,54 +43,59 @@ public class DataSourceFactory {
         DruidDataSource ds;
         int index = 0;
         DriverCustomService driverCustomService = SpringContextHolder.getBean(DriverCustomService.class);
-        for (DataSourceModel config : dataSourceModels) {
-            removeDataSource(config.getDbName());
-            ds = new DruidDataSource();
-            ds.setDriverClassName(config.getDriverClass().trim());
-            ds.setUsername(config.getDbAccount() == null ? "" : config.getDbAccount().trim());
-            ds.setPassword(config.getDbPassword() == null ? "" : config.getDbPassword().trim());
-            ds.setUrl(config.getDbUrl().trim());
-            ds.setInitialSize(config.getInitialSize());
-            ds.setMaxActive(config.getMaxActive());
-            ds.setMaxWait(config.getMaxWait());
-            ds.setValidationQuery(config.getDbCheckUrl());
-            ds.setBreakAfterAcquireFailure(false);
-            ds.setConnectionErrorRetryAttempts(1);
-            ds.setNotFullTimeoutRetryCount(0);
-            ds.setTimeBetweenConnectErrorMillis(30000);
-            if (ObjectUtil.notEqual(config.getDriverTypeName(), "内置")) {
-                ds.setDriverClassLoader(driverCustomService.getCustomClassLoader());
-            }
-            try {
-                if (ObjectUtil.isNull(config.getDruidFilterType())) {
-                    //druid不支持某些数据库防火墙功能
-                    DbType dbTypeRaw = getDbTypeByJdbcUrl(config.getDbUrl().trim(), config.getDriverClass().trim());
-                    if (dbTypeRaw.equals(DbType.dm)
-                            || dbTypeRaw.equals(DbType.kingbase)
-                            || dbTypeRaw.equals(DbType.oscar)
-                            || dbTypeRaw.equals(DbType.odps)
-                            || dbTypeRaw.equals(DbType.clickhouse)) {
-                        //ds.setFilters("stat");
+        log.info("共有:{}个数据源，开始初始化数据源", CollectionUtils.isNotEmpty(dataSourceModels) ? dataSourceModels.size() : 0);
+        if(CollectionUtils.isNotEmpty(dataSourceModels)){
+            for (DataSourceModel config : dataSourceModels) {
+                removeDataSource(config.getDbName());
+                ds = new DruidDataSource();
+                ds.setDriverClassName(config.getDriverClass().trim());
+                ds.setUsername(config.getDbAccount() == null ? "" : config.getDbAccount().trim());
+                ds.setPassword(config.getDbPassword() == null ? "" : config.getDbPassword().trim());
+                ds.setUrl(config.getDbUrl().trim());
+                ds.setInitialSize(config.getInitialSize());
+                ds.setMaxActive(config.getMaxActive());
+                ds.setMaxWait(config.getMaxWait());
+                ds.setValidationQuery(config.getDbCheckUrl());
+                ds.setBreakAfterAcquireFailure(false);
+                ds.setConnectionErrorRetryAttempts(1);
+                ds.setNotFullTimeoutRetryCount(0);
+                ds.setTimeBetweenConnectErrorMillis(30000);
+                if (ObjectUtil.notEqual(config.getDriverTypeName(), "内置")) {
+                    ds.setDriverClassLoader(driverCustomService.getCustomClassLoader());
+                }
+                try {
+                    if (ObjectUtil.isNull(config.getDruidFilterType())) {
+                        //druid不支持某些数据库防火墙功能
+                        DbType dbTypeRaw = getDbTypeByJdbcUrl(config.getDbUrl().trim(), config.getDriverClass().trim());
+                        if (dbTypeRaw.equals(DbType.dm)
+                                || dbTypeRaw.equals(DbType.kingbase)
+                                || dbTypeRaw.equals(DbType.oscar)
+                                || dbTypeRaw.equals(DbType.odps)
+                                || dbTypeRaw.equals(DbType.clickhouse)) {
+                            //ds.setFilters("stat");
+                        } else {
+                            ds.setFilters("stat,wall");
+                        }
                     } else {
-                        ds.setFilters("stat,wall");
+                        ds.setFilters(config.getDruidFilterType() == null ? "" : config.getDruidFilterType());
                     }
-                } else {
-                    ds.setFilters(config.getDruidFilterType() == null ? "" : config.getDruidFilterType());
-                }
-                ds.setConnectionProperties("druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000");
-                ds.setAsyncInit(true);
-                ds.init();
-                DATA_SOURCE_MAP.put(config.getDbName().trim(), ds);
-                DATA_KEY_IDENTIFIER_MAP.put(config.getSourceIdentifier(), config.getDbName().trim());
-                index++;
-            } catch (Exception e) {
-                log.error("数据源初始化失败:{},错误信息：{}", config.getDbName(), e.getMessage());
-                if (ObjectUtil.isNotNull(ds)) {
-                    DruidDataSourceStatManager.removeDataSource(ds);
+                    ds.setConnectionProperties("druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000");
+                    ds.setAsyncInit(true);
+                    ds.init();
+                    DATA_SOURCE_MAP.put(config.getDbName().trim(), ds);
+                    DATA_KEY_IDENTIFIER_MAP.put(config.getSourceIdentifier(), config.getDbName().trim());
+                    index++;
+                    log.info("数据源:{},数据库:{},初始化完毕",config.getDbUrl(),config.getDbName());
+                } catch (Exception e) {
+                    log.error("数据源初始化失败:{},错误信息：{}", config.getDbName(), e.getMessage());
+                    if (ObjectUtil.isNotNull(ds)) {
+                        DruidDataSourceStatManager.removeDataSource(ds);
+                    }
                 }
             }
+        }else {
+            log.info("无数据源配置，跳过初始化数据源");
         }
-        log.info("initialization {} dataSource Successful", index);
     }
 
 

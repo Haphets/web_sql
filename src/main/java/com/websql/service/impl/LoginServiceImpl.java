@@ -428,10 +428,9 @@ public class LoginServiceImpl implements LoginService {
         try {
             //初始化超管账号
             SysUser user = new SysUser();
-            user.setPassword(PasswordUtil.createPassword("admin", "admin"));
+            user.setPassword(PasswordUtil.createPassword("admin", "SzSgt@000563"));
             user.setUserId(1L);
             user.setName("超级管理员");
-            user.setUserName("admin");
             user.setState(0);
             user.setCreateTime(DateUtil.date());
             sysUserRepository.save(user);
