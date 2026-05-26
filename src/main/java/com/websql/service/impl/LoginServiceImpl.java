@@ -84,6 +84,12 @@ public class LoginServiceImpl implements LoginService {
     @Value("${spring.datasource.password}")
     private String password;
 
+    @Value("${websql.sysuser.password}")
+    private String sysuserPassword;
+
+    @Value("${websql.sysuser.user}")
+    private String sysuser;
+
 
     @Override
     public SysUser findByUserName(String userName) {
@@ -428,7 +434,7 @@ public class LoginServiceImpl implements LoginService {
         try {
             //初始化超管账号
             SysUser user = new SysUser();
-            user.setPassword(PasswordUtil.createPassword("admin", "SzSgt@000563"));
+            user.setPassword(PasswordUtil.createPassword(sysuser, sysuserPassword));
             user.setUserId(1L);
             user.setName("超级管理员");
             user.setState(0);
