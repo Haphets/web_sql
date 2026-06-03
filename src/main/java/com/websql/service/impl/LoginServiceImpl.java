@@ -437,6 +437,7 @@ public class LoginServiceImpl implements LoginService {
             user.setPassword(PasswordUtil.createPassword(sysuser, sysuserPassword));
             user.setUserId(1L);
             user.setName("超级管理员");
+            user.setUserName(sysuser);
             user.setState(0);
             user.setCreateTime(DateUtil.date());
             sysUserRepository.save(user);
@@ -556,6 +557,7 @@ public class LoginServiceImpl implements LoginService {
             dbSourceService.addDbSource(model, teamSourceModel.getId());
         } catch (Exception e) {
             LOGGER.error("初始化系统失败,{}", e.getMessage(), e);
+            throw new RuntimeException(e);
         }
     }
 

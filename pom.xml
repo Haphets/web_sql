@@ -8,16 +8,17 @@
         <version>2.7.14</version>
     </parent>
     <groupId>com.websql</groupId>
-    <artifactId>ftssqls_console</artifactId>
+    <artifactId>ftsdata_console</artifactId>
     <version>4.0.6</version>
-    <name>ftssqls_console</name>
+    <name>ftsdata_console</name>
     <packaging>jar</packaging>
-    <description>ftssqls_console project for Spring Boot</description>
+    <description>ftsdata_console project for Spring Boot</description>
 
     <properties>
         <spring-boot.version>2.7.14</spring-boot.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <maven.compiler.encoding>UTF-8</maven.compiler.encoding>
         <java.version>1.8</java.version>
         <mysql.version>8.0.33</mysql.version>
         <oracle.version>19.3.0.0</oracle.version>

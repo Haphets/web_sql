@@ -53,12 +53,12 @@ WebSql 主要功能模块：
 - **运行环境**：JDK 8
 - **数据库**：创建表结构，系统会自动创建
 - **默认端口**：38083
-- **访问路径**：http://localhost:38083/ftssql/console
+- **访问路径**：http://localhost:38083/ftsdata/console
 - **指定端口号**：--server.port=38083
 - **默认登录账号**：admin/admin
 
 ```bash
-nohup java -jar ftssqls_console.jar -Duser.timezone=GMT+8 --spring.config.location=/data/ftssqlconsole/config/application.properties ${1}/${2}>/dev/null 2>&1 &
+nohup java -jar ftsdata_console.jar -Duser.timezone=GMT+8 --spring.config.location=/data/ftsdataconsole/config/application.properties ${1}/${2}>/dev/null 2>&1 &
 ```
 
 ### Docker部署
@@ -83,4 +83,4 @@ docker logs websql
 > 请求生成重置验证码：http://host/unlockLoginUser?code=
 > 查看服务器日志，获取生成的 UUID ,携带 UUID 请求重置：http://host/unlockLoginUser?code=日志中的UUID
 > 使用返回的新密码登录，然后修改为复杂密码
-> curl --location 'http://127.0.0.1:38083/ftssql/console/unlockLoginUser?code=5e8d45fa9a824f40b3cbb875d5569976'
+> curl --location 'http://127.0.0.1:38083/ftsdata/console/unlockLoginUser?code=5e8d45fa9a824f40b3cbb875d5569976'
